@@ -1,0 +1,12 @@
+# Compose để build & chạy Lenormand trên VPS.
+# Trên VPS: `docker compose up -d --build`
+services:
+  web:
+    build: .
+    image: lenormand:latest
+    container_name: lenormand
+    restart: unless-stopped
+    ports:
+      # host:container — đổi 8080 thành cổng bạn muốn mở trên VPS.
+      # Nếu đã có Nginx reverse-proxy ngoài host, trỏ proxy tới 127.0.0.1:8080.
+      - "8080:80"

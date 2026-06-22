@@ -1,0 +1,13 @@
+# Không gửi các thứ này vào build context (nhẹ & nhanh hơn)
+node_modules
+dist
+.git
+.gitignore
+*.log
+.DS_Store
+.vscode
+.idea
+README.md
+Dockerfile
+.dockerignore
+docker-compose.yml

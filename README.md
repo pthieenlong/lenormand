@@ -75,6 +75,68 @@ Mọi nội dung lá bài nằm ở [`src/data/cards.ts`](src/data/cards.ts). M�
 
 Sửa trực tiếp ở đây, không cần đụng tới component.
 
+## 🐳 Deploy bằng Docker (VPS)
+
+App build ra static site, rồi được **Nginx** phục vụ. Dockerfile dùng
+multi-stage: stage Node build `dist/`, stage Nginx serve — ảnh cuối gọn nhẹ,
+không mang theo `node_modules`.
+
+### Chạy nhanh trên VPS
+
+```bash
+# Trên VPS (đã cài Docker + Docker Compose plugin):
+git clone <repo-url> lenormand && cd lenormand
+docker compose up -d --build
+```
+
+App chạy ở cổng **8080** của VPS (`http://<IP-VPS>:8080`). Đổi cổng trong
+[docker-compose.yml](docker-compose.yml) nếu cần.
+
+### Hoặc chạy thuần Docker (không Compose)
+
+```bash
+docker build -t lenormand:latest .
+docker run -d --name lenormand --restart unless-stopped -p 8080:80 lenormand:latest
+```
+
+### Đặt sau reverse-proxy + HTTPS (khuyến nghị)
+
+Nếu VPS đã có **Nginx ngoài host** làm reverse-proxy (để gắn domain + SSL qua
+Let's Encrypt), giữ container chỉ mở `127.0.0.1:8080` và trỏ proxy tới nó:
+
+```nginx
+# /etc/nginx/sites-available/lenormand.conf trên host
+server {
+    listen 80;
+    server_name lenormand.longpt.io.vn;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+```bash
+sudo ln -s /etc/nginx/sites-available/lenormand.conf /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d lenormand.longpt.io.vn   # cấp SSL
+```
+
+> SPA fallback (`try_files … /index.html`) và cache asset đã được cấu hình sẵn
+> trong [nginx.conf](nginx.conf) **bên trong** container — proxy ngoài chỉ cần
+> chuyển tiếp request.
+
+### Cập nhật phiên bản mới
+
+```bash
+git pull
+docker compose up -d --build   # build lại & thay container, gần như không downtime
+```
+
 ## 🗺️ Hướng phát triển tiếp
 
 - [ ] Trải bài **Grand Tableau** (toàn bộ 36 lá)
