@@ -1,0 +1,150 @@
+@import 'tailwindcss';
+
+/* ============================================================
+   Lenormand — "Celestial Atlas, paper edition"
+   Một trang atlas thiên văn in trên giấy can xanh-trắng:
+   mực navy, vàng đồng patina, đường kẻ hairline như bản khắc.
+   Bản tối = bầu trời đêm đảo ngược.
+   ============================================================ */
+
+@theme {
+  /* --- Sáng (mặc định): trang atlas in trên giấy --- */
+  --color-paper: #e9ecf0; /* giấy can xanh-trắng lạnh, ấm nhẹ */
+  --color-paper-raised: #f6f7f4; /* phiến nổi — ngả ngà như giấy in */
+  --color-ink: #16223f; /* mực navy đậm — chữ & nét khắc */
+  --color-ink-soft: #5b6680; /* chú thích, nhãn phụ */
+  --color-brass: #a9762b; /* vàng đồng patina — accent duy nhất */
+  --color-brass-soft: #ddc79a; /* ánh đồng nhạt */
+  --color-line: #c4ccd9; /* hairline kẻ bản đồ */
+  --color-line-strong: #9aa6ba;
+
+  /* Fonts */
+  --font-display: 'Fraunces', 'Georgia', serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+
+  --radius-card: 4px; /* gần vuông — phiến mục lục, không bo mềm */
+
+  --shadow-plate: 0 1px 0 rgba(22, 34, 63, 0.04), 0 10px 30px -18px rgba(22, 34, 63, 0.45);
+}
+
+/* Dark = bầu trời đêm. Đảo paper↔ink, brass sáng hơn. */
+.dark {
+  --color-paper: #0d1430;
+  --color-paper-raised: #141d3f;
+  --color-ink: #e7ecf7;
+  --color-ink-soft: #94a0c0;
+  --color-brass: #d8aa55;
+  --color-brass-soft: #6a5a35;
+  --color-line: #2a345c;
+  --color-line-strong: #3c4a78;
+  --shadow-plate: 0 1px 0 rgba(0, 0, 0, 0.3), 0 14px 40px -20px rgba(0, 0, 0, 0.8);
+}
+
+@layer base {
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100dvh;
+    line-height: 1.65;
+    /* Vân giấy/sao mờ: lưới chấm cực nhẹ như tọa độ thiên văn */
+    background-image: radial-gradient(
+      circle at center,
+      color-mix(in srgb, var(--color-line) 55%, transparent) 0.5px,
+      transparent 0.5px
+    );
+    background-size: 26px 26px;
+  }
+
+  ::selection {
+    background: var(--color-brass);
+    color: var(--color-paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/* ---------- Component classes ---------- */
+@layer components {
+  /* Eyebrow / nhãn dạng chữ in nhỏ giãn cách — như chú thích bản đồ */
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-brass);
+  }
+
+  /* Đường khắc đôi: hairline trên, mảnh dưới — như viền bản khắc đồng */
+  .rule-engraved {
+    border: 0;
+    height: 3px;
+    background:
+      linear-gradient(var(--color-line-strong), var(--color-line-strong)) top / 100% 1px no-repeat,
+      linear-gradient(var(--color-line), var(--color-line)) bottom / 100% 1px no-repeat;
+  }
+
+  /* Card-flip 3D */
+  .card-flip {
+    perspective: 1400px;
+  }
+  .card-flip__inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+  }
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .card-face--front {
+    transform: rotateY(180deg);
+  }
+
+  /* Số La Mã định danh lá — như chú thích góc bản đồ */
+  .numeral {
+    font-family: var(--font-display);
+    font-variant-numeric: oldstyle-nums;
+    letter-spacing: 0.04em;
+  }
+
+  /* Nút chính — phiến mực đặc, viền brass khi hover */
+  .btn-ink {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.8rem 2rem;
+    border-radius: var(--radius-card);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    box-shadow: var(--shadow-plate);
+    transition: transform 0.18s, box-shadow 0.18s, background 0.18s;
+  }
+  .btn-ink:hover {
+    transform: translateY(-2px);
+    background: color-mix(in srgb, var(--color-ink) 88%, var(--color-brass));
+  }
+  .btn-ink:active {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
